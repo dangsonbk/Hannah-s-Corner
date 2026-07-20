@@ -77,50 +77,50 @@
 <body class="bg-gradient-to-b from-pink-100 via-purple-50 to-indigo-50 min-h-screen pb-12 transition-all duration-500" id="app-body">
 
   <!-- Main Header -->
-  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b-2 border-pink-200 px-4 py-4 shadow-sm">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b-2 border-pink-200 px-4 py-2 sm:py-4 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-row items-center justify-between gap-2">
       
       <!-- Profile & Name -->
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 sm:gap-4">
         <div class="relative group cursor-pointer" onclick="openAvatarSelector()">
-          <div class="w-16 h-16 rounded-full border-4 border-pink-400 overflow-hidden shadow-md bg-pink-100 flex items-center justify-center">
-            <span id="current-avatar" class="text-4xl">🦄</span>
+          <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 sm:border-4 border-pink-400 overflow-hidden shadow-md bg-pink-100 flex items-center justify-center">
+            <span id="current-avatar" class="text-2xl sm:text-4xl">🦄</span>
           </div>
-          <div class="absolute -bottom-1 -right-1 bg-pink-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs border border-white shadow">
-            <i class="fa-solid fa-pen"></i>
+          <div class="absolute -bottom-1 -right-1 bg-pink-500 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border border-white shadow">
+            <i class="fa-solid fa-pen text-[9px] sm:text-xs"></i>
           </div>
         </div>
         <div>
           <div class="flex items-center gap-2">
             <!-- Name Display -->
             <div id="name-display-container" class="flex items-center gap-2">
-              <h1 class="text-2xl font-bold text-pink-700 flex items-center gap-1">
+              <h1 class="text-base sm:text-2xl font-bold text-pink-700 flex items-center gap-1">
                 <span id="child-name">Hannah</span>'s Corner
               </h1>
-              <button onclick="enableNameEdit()" class="text-pink-400 hover:text-pink-600 transition text-sm" title="Edit name">
+              <button onclick="enableNameEdit()" class="text-pink-400 hover:text-pink-600 transition text-xs sm:text-sm" title="Edit name">
                 <i class="fa-solid fa-edit"></i>
               </button>
             </div>
             <!-- Name Edit Input (Inline) -->
             <div id="name-edit-container" class="flex items-center gap-1.5 hidden">
-              <input type="text" id="name-input" class="px-3 py-1.5 text-sm font-bold text-pink-700 border-2 border-pink-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white shadow-inner" placeholder="Enter name...">
-              <button onclick="saveNameEdit()" class="text-emerald-500 hover:text-emerald-600 transition text-lg px-1" title="Save">
+              <input type="text" id="name-input" class="px-2 py-1 text-xs sm:text-sm font-bold text-pink-700 border-2 border-pink-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white shadow-inner" placeholder="Enter name...">
+              <button onclick="saveNameEdit()" class="text-emerald-500 hover:text-emerald-600 transition text-base sm:text-lg px-0.5" title="Save">
                 <i class="fa-solid fa-circle-check"></i>
               </button>
-              <button onclick="cancelNameEdit()" class="text-gray-400 hover:text-gray-500 transition text-lg px-1" title="Cancel">
+              <button onclick="cancelNameEdit()" class="text-gray-400 hover:text-gray-500 transition text-base sm:text-lg px-0.5" title="Cancel">
                 <i class="fa-solid fa-circle-xmark"></i>
               </button>
             </div>
           </div>
-          <p class="text-xs text-purple-500 font-bold" id="current-day-label">Today</p>
+          <p class="text-[10px] sm:text-xs text-purple-500 font-bold" id="current-day-label">Today</p>
         </div>
       </div>
 
       <!-- Today's Progress Badge -->
-      <div class="flex items-center gap-4">
-        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black px-5 py-2.5 rounded-full shadow-md flex items-center gap-2.5 floating-element border border-emerald-300">
-          <i class="fa-solid fa-circle-check text-lg text-emerald-100 animate-pulse"></i>
-          <span class="text-sm" id="progress-text">0/0 Done</span>
+      <div class="flex items-center shrink-0">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-full shadow-md flex items-center gap-1.5 sm:gap-2.5 floating-element border border-emerald-300">
+          <i class="fa-solid fa-circle-check text-xs sm:text-lg text-emerald-100 animate-pulse"></i>
+          <span class="text-xs sm:text-sm" id="progress-text">0/0 Done</span>
         </div>
       </div>
 
