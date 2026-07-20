@@ -1,0 +1,12 @@
+name = "hannah-corner"
+main = "src/index.ts"
+compatibility_date = "2026-07-20"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "timetable-db"
+database_id = "ad2ce798-7e30-4557-ba60-404de21f7957"

@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hannah's Corner - Daily Schedule & Habit Tracker</title>
+  
+  <!-- Google Fonts: Outfit (Youthful, modern, rounded aesthetic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Canvas Confetti Library for rewards -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+    }
+    
+    /* Smooth CSS Transitions */
+    .transition-all-300 {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Custom Scrollbar for sleek UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(241, 245, 249, 0.5);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(203, 213, 225, 0.8);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 1);
+    }
+
+    /* Subtle Floating Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .floating-element {
+      animation: float 4s ease-in-out infinite;
+    }
+    .floating-delayed {
+      animation: float 4s ease-in-out 2s infinite;
+    }
+
+    /* 3D Flip Card Styles */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-pink-100 via-purple-50 to-indigo-50 min-h-screen pb-12 transition-all duration-500" id="app-body">
+
+  <!-- Main Header -->
+  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b-2 border-pink-200 px-4 py-4 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      
+      <!-- Profile & Name -->
+      <div class="flex items-center gap-4">
+        <div class="relative group cursor-pointer" onclick="openAvatarSelector()">
+          <div class="w-16 h-16 rounded-full border-4 border-pink-400 overflow-hidden shadow-md bg-pink-100 flex items-center justify-center">
+            <span id="current-avatar" class="text-4xl">🦄</span>
+          </div>
+          <div class="absolute -bottom-1 -right-1 bg-pink-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs border border-white shadow">
+            <i class="fa-solid fa-pen"></i>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <!-- Name Display -->
+            <div id="name-display-container" class="flex items-center gap-2">
+              <h1 class="text-2xl font-bold text-pink-700 flex items-center gap-1">
+                <span id="child-name">Hannah</span>'s Corner
+              </h1>
+              <button onclick="enableNameEdit()" class="text-pink-400 hover:text-pink-600 transition text-sm" title="Edit name">
+                <i class="fa-solid fa-edit"></i>
+              </button>
+            </div>
+            <!-- Name Edit Input (Inline) -->
+            <div id="name-edit-container" class="flex items-center gap-1.5 hidden">
+              <input type="text" id="name-input" class="px-3 py-1.5 text-sm font-bold text-pink-700 border-2 border-pink-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white shadow-inner" placeholder="Enter name...">
+              <button onclick="saveNameEdit()" class="text-emerald-500 hover:text-emerald-600 transition text-lg px-1" title="Save">
+                <i class="fa-solid fa-circle-check"></i>
+              </button>
+              <button onclick="cancelNameEdit()" class="text-gray-400 hover:text-gray-500 transition text-lg px-1" title="Cancel">
+                <i class="fa-solid fa-circle-xmark"></i>
+              </button>
+            </div>
+          </div>
+          <p class="text-xs text-purple-500 font-bold" id="current-day-label">Today</p>
+        </div>
+      </div>
+
+      <!-- Today's Progress Badge -->
+      <div class="flex items-center gap-4">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black px-5 py-2.5 rounded-full shadow-md flex items-center gap-2.5 floating-element border border-emerald-300">
+          <i class="fa-solid fa-circle-check text-lg text-emerald-100 animate-pulse"></i>
+          <span class="text-sm" id="progress-text">0/0 Done</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Confetti Canvas for celebrations -->
+  <canvas id="confetti-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <main class="max-w-7xl mx-auto px-4 mt-8 flex flex-col gap-8">
+    
+
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- LEFT COLUMN: WEEKLY SCHOOL & EXTRA CLASSES, COMPETITIONS (7 cols) -->
+      <div class="lg:col-span-7 flex flex-col gap-8">
+        
+        <!-- SECTION 1: SCHOOL SCHEDULE -->
+        <section class="bg-white/95 rounded-3xl p-6 shadow-xl border-2 border-pink-200 relative overflow-hidden transition-all">
+          <div class="absolute -top-10 -right-10 w-24 h-24 bg-pink-100 rounded-full opacity-50 blur-xl pointer-events-none"></div>
+          
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 relative z-10">
+            <div>
+              <h2 class="text-2xl font-black text-pink-700 flex items-center gap-2">
+                <i class="fa-solid fa-school text-pink-600 animate-bounce"></i> 1. School Schedule
+              </h2>
+              <p class="text-xs text-gray-500 mt-1">Classes and subjects at school every day.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              <button onclick="openScheduleModalWithType('main')" class="bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-plus"></i> + Add Class
+              </button>
+              <button onclick="toggleSection('sec-main')" class="w-8 h-8 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
+                <i id="sec-main-icon" class="fa-solid fa-chevron-up text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="sec-main-content" class="transition-all duration-300">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="timetable-main-grid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: EXTRA CLASSES & ACTIVITIES -->
+        <section class="bg-white/95 rounded-3xl p-6 shadow-xl border-2 border-indigo-200 relative overflow-hidden transition-all">
+          <div class="absolute -top-10 -right-10 w-24 h-24 bg-indigo-50 rounded-full opacity-50 blur-xl pointer-events-none"></div>
+          
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 relative z-10">
+            <div>
+              <h2 class="text-2xl font-black text-indigo-700 flex items-center gap-2">
+                <i class="fa-solid fa-palette text-indigo-600 animate-pulse"></i> 2. Extra Classes & Activities
+              </h2>
+              <p class="text-xs text-gray-500 mt-1">Sports, arts, music, and after-school classes.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              <button onclick="openScheduleModalWithType('extra')" class="bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-plus"></i> + Add Class
+              </button>
+              <button onclick="toggleSection('sec-extra')" class="w-8 h-8 rounded-full bg-indigo-100 hover:bg-indigo-200 text-indigo-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
+                <i id="sec-extra-icon" class="fa-solid fa-chevron-up text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="sec-extra-content" class="transition-all duration-300">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="timetable-extra-grid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: COMPETITIONS & GOALS -->
+        <section class="bg-white/95 rounded-3xl p-6 shadow-xl border-2 border-rose-300 relative overflow-hidden transition-all">
+          <div class="absolute -top-10 -right-10 w-24 h-24 bg-rose-100 rounded-full opacity-50 blur-xl pointer-events-none"></div>
+          
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 relative z-10">
+            <div>
+              <h2 class="text-2xl font-black text-rose-700 flex items-center gap-2">
+                <i class="fa-solid fa-trophy text-rose-600 animate-bounce"></i> 3. Competitions & Goals
+              </h2>
+              <p class="text-xs text-gray-500 mt-1">Set goals and join exciting competitions!</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              <button onclick="openCompetitionModal()" class="bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-700 hover:to-pink-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-medal"></i> + Add Competition
+              </button>
+              <button onclick="toggleSection('sec-competitions')" class="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
+                <i id="sec-competitions-icon" class="fa-solid fa-chevron-up text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="sec-competitions-content" class="transition-all duration-300">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="competitions-grid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: TODO LIST, MONTHLY CALENDAR, ROUTINE, NOTES (5 cols) -->
+      <div class="lg:col-span-5 flex flex-col gap-8">
+        
+        <!-- ITEM 1: TODAY'S TASKS (TODO LIST) -->
+        <section class="bg-white/95 rounded-3xl p-6 shadow-xl border-2 border-purple-200 relative overflow-hidden transition-all">
+          <div class="absolute -bottom-10 -left-10 w-24 h-24 bg-purple-100 rounded-full opacity-50 blur-xl pointer-events-none"></div>
+          
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h2 class="text-2xl font-black text-purple-700 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-purple-600"></i> Today's Tasks
+              </h2>
+              <p class="text-xs text-gray-500 mt-1">Check off your tasks as you complete them!</p>
+            </div>
+            <button onclick="toggleSection('sec-todos')" class="w-8 h-8 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-700 flex items-center justify-center transition shrink-0 ml-2" title="Collapse / Expand block">
+              <i id="sec-todos-icon" class="fa-solid fa-chevron-up text-xs"></i>
+            </button>
+          </div>
+
+          <div id="sec-todos-content" class="transition-all duration-300">
+            <div class="bg-purple-50/20 border-2 border-purple-100 p-3 rounded-2xl mb-4 space-y-3">
+              <input type="text" id="todo-input" placeholder="e.g., Read a book, Do homework..." 
+                     class="w-full px-4 py-2.5 border border-purple-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-300 shadow-inner bg-white">
+              
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold text-gray-500">Repeat:</span>
+                  <select id="todo-repeat-type" onchange="handleTodoTypeChange()" class="text-xs bg-white border border-purple-300 rounded-lg px-2 py-1 text-purple-700 font-bold focus:outline-none">
+                    <option value="once">One-time (Due date)</option>
+                    <option value="daily">Daily 🔄</option>
+                    <option value="weekdays">Weekdays (Mon-Fri) 🏫</option>
+                    <option value="weekends">Weekends (Sat-Sun) 🎈</option>
+                    <option value="weekly">Weekly 📅</option>
+                  </select>
+                </div>
+
+                <div id="todo-type-extra-container" class="text-xs">
+                  <input type="date" id="todo-due-date" class="border border-purple-300 rounded-lg px-2 py-1 text-gray-600 font-medium">
+                </div>
+              </div>
+
+              <button onclick="addNewTodo()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-2 rounded-xl text-xs transition hover:scale-[1.01] shadow-md flex items-center justify-center gap-1">
+                <i class="fa-solid fa-plus-circle"></i> + Add Task
+              </button>
+            </div>
+
+            <div class="space-y-3 max-h-[300px] overflow-y-auto pr-1" id="todo-container">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ITEM 2: MONTHLY CALENDAR & EVENTS -->
+        <section class="bg-white/95 rounded-3xl p-6 shadow-xl border-2 border-blue-200 relative overflow-hidden transition-all">
+          <div class="absolute -bottom-10 -right-10 w-24 h-24 bg-blue-50 rounded-full opacity-50 blur-xl pointer-events-none"></div>
+          
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 relative z-10">
+            <div>
+              <h2 class="text-xl font-black text-blue-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-calendar-alt text-blue-600 animate-pulse"></i> Monthly Calendar & Events
+              </h2>
+              <p class="text-xs text-gray-500 mt-1">Exams, trips, birthdays & family events!</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              <button onclick="openIcalModal()" class="bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold px-3 py-2 rounded-full text-[10px] transition flex items-center gap-1 border border-sky-300">
+                <i class="fa-solid fa-sync"></i> iCal
+              </button>
+              <button onclick="openEventModal()" class="bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold px-3 py-2 rounded-full text-[10px] transition shadow-sm hover:shadow flex items-center gap-1">
+                <i class="fa-solid fa-plus-circle"></i> + Add Event
+              </button>
+              <button onclick="toggleSection('sec-events')" class="w-8 h-8 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
+                <i id="sec-events-icon" class="fa-solid fa-chevron-up text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="sec-events-content" class="transition-all duration-300">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6 items-start">
+              
+              <!-- Calendar Widget -->
+              <div class="bg-blue-50/30 border border-blue-100 p-4 rounded-3xl">
+                <div class="flex justify-between items-center mb-4">
+                  <button onclick="navigateMonth(-1)" class="w-8 h-8 rounded-full bg-white border border-blue-200 flex items-center justify-center text-blue-600 hover:bg-blue-50 transition"><i class="fa-solid fa-chevron-left"></i></button>
+                  <h3 id="calendar-month-year" class="font-bold text-gray-700 text-xs">July, 2026</h3>
+                  <button onclick="navigateMonth(1)" class="w-8 h-8 rounded-full bg-white border border-blue-200 flex items-center justify-center text-blue-600 hover:bg-blue-50 transition"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-gray-400 mb-2">
+                  <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div class="text-rose-500">Sun</div>
+                </div>
+                <div id="calendar-days" class="grid grid-cols-7 gap-1 text-[11px]">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+
+              <!-- Events for Selected Day -->
+              <div class="flex flex-col h-full justify-between">
+                <div>
+                  <h4 class="font-bold text-gray-700 text-xs flex items-center gap-1.5 mb-3" id="selected-date-label">
+                    <i class="fa-regular fa-clock text-blue-600"></i> Events for 15/07/2026
+                  </h4>
+                  <div class="space-y-2 max-h-[180px] overflow-y-auto pr-1" id="selected-day-events">
+                    <!-- Rendered by JS -->
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </section>
+
+        <!-- ITEM 3: DAILY ROUTINE -->
+        <section class="bg-white/95 rounded-3xl p-6 shadow-xl border-2 border-sky-200 relative overflow-hidden transition-all">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h2 class="text-xl font-black text-sky-800 flex items-center gap-2">
+                <i class="fa-solid fa-clock text-sky-600"></i> Daily Routine
+              </h2>
+              <p class="text-xs text-gray-500 mt-0.5">Daily habits to keep a great routine!</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openRoutineModal()" class="text-sky-600 hover:text-sky-700 bg-sky-50 w-8 h-8 rounded-full flex items-center justify-center transition" title="Add routine activity">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <button onclick="toggleSection('sec-routine')" class="w-8 h-8 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
+                <i id="sec-routine-icon" class="fa-solid fa-chevron-up text-xs"></i>
+              </button>
+            </div>
+          </div>
+          
+          <div id="sec-routine-content" class="transition-all duration-300">
+            <div class="relative pl-6 border-l-2 border-dashed border-sky-300 ml-4 space-y-6 max-h-[250px] overflow-y-auto pr-1" id="routine-timeline">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ITEM 4: STICKY NOTES -->
+        <section class="bg-white/95 rounded-3xl p-6 shadow-xl border-2 border-amber-200 relative overflow-hidden transition-all">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h2 class="text-xl font-black text-amber-700 flex items-center gap-2">
+                <i class="fa-solid fa-note-sticky text-amber-600"></i> Notes & Reminders
+              </h2>
+              <p class="text-xs text-gray-500 mt-0.5">Notes, reminders & sweet messages from parents</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="addNewNote()" class="text-amber-600 hover:text-amber-700 bg-amber-50 w-8 h-8 rounded-full flex items-center justify-center transition" title="Add new note">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <button onclick="toggleSection('sec-notes')" class="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
+                <i id="sec-notes-icon" class="fa-solid fa-chevron-up text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="sec-notes-content" class="transition-all duration-300">
+            <div class="grid grid-cols-2 gap-3" id="notes-container">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: ADD CLASS SCHEDULE -->
+  <div id="schedule-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-white rounded-3xl max-w-md w-full mx-4 p-6 shadow-2xl border-2 border-pink-200 transform scale-95 transition-transform duration-300" id="modal-content">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-pink-700 flex items-center gap-2">🏫 Add New Class</h3>
+        <button onclick="closeScheduleModal()" class="text-gray-400 hover:text-red-500 text-lg">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Class Type:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="selectScheduleType('main')" id="type-btn-main" class="py-2 px-4 rounded-xl text-xs font-extrabold border-2 border-pink-600 bg-pink-100 text-pink-800 transition-all">
+              🏫 School Class
+            </button>
+            <button onclick="selectScheduleType('extra')" id="type-btn-extra" class="py-2 px-4 rounded-xl text-xs font-extrabold border border-gray-200 hover:border-indigo-400 text-gray-600 transition-all">
+              ✍️ Extra Class
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Day of Week:</label>
+          <select id="modal-day" class="w-full px-4 py-2.5 border border-pink-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
+            <option value="2">Monday</option>
+            <option value="3">Tuesday</option>
+            <option value="4">Wednesday</option>
+            <option value="5">Thursday</option>
+            <option value="6">Friday</option>
+            <option value="7">Saturday</option>
+            <option value="8">Sunday</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Subject or Activity Name:</label>
+          <input type="text" id="modal-subject" placeholder="e.g., Math, Piano, English..." 
+                 class="w-full px-4 py-2.5 border border-pink-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Class Time:</label>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <div>
+              <span class="text-[10px] text-gray-400 font-semibold block mb-0.5">Start:</span>
+              <input type="time" id="modal-time-start" value="08:00" class="w-full px-3 py-2 border border-pink-200 rounded-xl text-sm font-bold text-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-300 cursor-pointer">
+            </div>
+            <div>
+              <span class="text-[10px] text-gray-400 font-semibold block mb-0.5">End:</span>
+              <input type="time" id="modal-time-end" value="09:30" class="w-full px-3 py-2 border border-pink-200 rounded-xl text-sm font-bold text-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-300 cursor-pointer">
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-1">
+            <span class="text-[10px] text-gray-400 font-semibold w-full">Quick Presets:</span>
+            <button type="button" onclick="setScheduleTimePreset('08:00', '11:30')" class="text-[10px] bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 px-2 py-1 rounded-lg font-bold transition">🌅 Morning (08:00 - 11:30)</button>
+            <button type="button" onclick="setScheduleTimePreset('14:00', '16:30')" class="text-[10px] bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 px-2 py-1 rounded-lg font-bold transition">☀️ Afternoon (14:00 - 16:30)</button>
+            <button type="button" onclick="setScheduleTimePreset('17:30', '19:00')" class="text-[10px] bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 px-2 py-1 rounded-lg font-bold transition">🌙 Evening 1 (17:30 - 19:00)</button>
+            <button type="button" onclick="setScheduleTimePreset('19:30', '21:00')" class="text-[10px] bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 px-2 py-1 rounded-lg font-bold transition">⭐ Evening 2 (19:30 - 21:00)</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Tag Color:</label>
+          <div class="flex gap-2" id="modal-color-selectors">
+            <button onclick="selectModalColor('pink')" class="w-8 h-8 rounded-full bg-pink-100 border-2 border-pink-500 cursor-pointer" data-color="pink"></button>
+            <button onclick="selectModalColor('purple')" class="w-8 h-8 rounded-full bg-purple-100 border border-purple-300 cursor-pointer" data-color="purple"></button>
+            <button onclick="selectModalColor('blue')" class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 cursor-pointer" data-color="blue"></button>
+            <button onclick="selectModalColor('green')" class="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 cursor-pointer" data-color="green"></button>
+            <button onclick="selectModalColor('orange')" class="w-8 h-8 rounded-full bg-amber-100 border border-amber-300 cursor-pointer" data-color="orange"></button>
+          </div>
+        </div>
+
+        <button onclick="saveSchedule()" class="w-full bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white font-bold py-3 rounded-2xl text-sm transition shadow-lg mt-2">
+          Save Class Schedule
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD EVENT -->
+  <div id="event-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-white rounded-3xl max-w-sm w-full mx-4 p-6 shadow-2xl border-2 border-blue-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-blue-700 flex items-center gap-2">📅 Add New Event</h3>
+        <button onclick="closeEventModal()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-circle-xmark"></i></button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Event Date:</label>
+          <input type="date" id="event-date" class="w-full px-4 py-2.5 border border-blue-200 rounded-2xl text-sm font-bold text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
+          <div class="flex gap-1.5 mt-2">
+            <button type="button" onclick="setDatePreset('event-date', 0)" class="text-[10px] bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-1 rounded-lg font-bold transition">Today</button>
+            <button type="button" onclick="setDatePreset('event-date', 1)" class="text-[10px] bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-1 rounded-lg font-bold transition">Tomorrow</button>
+            <button type="button" onclick="setDatePreset('event-date', 7)" class="text-[10px] bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-1 rounded-lg font-bold transition">+7 days</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Event / Activity Name:</label>
+          <input type="text" id="event-title" placeholder="e.g., Final Exam, School Trip, Birthday..." 
+                 class="w-full px-4 py-2.5 border border-blue-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Tag Color:</label>
+          <div class="flex gap-2" id="event-color-selectors">
+            <button onclick="selectEventColor('red')" class="w-7 h-7 rounded-full bg-rose-400 border-2 border-white ring-2 ring-rose-300" data-color="red"></button>
+            <button onclick="selectEventColor('blue')" class="w-7 h-7 rounded-full bg-sky-400 border border-white" data-color="blue"></button>
+            <button onclick="selectEventColor('purple')" class="w-7 h-7 rounded-full bg-purple-400 border border-white" data-color="purple"></button>
+            <button onclick="selectEventColor('green')" class="w-7 h-7 rounded-full bg-emerald-400 border border-white" data-color="green"></button>
+          </div>
+        </div>
+
+        <button onclick="saveEvent()" class="w-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold py-3 rounded-2xl text-sm transition shadow-lg mt-2">
+          Save Event
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ICAL SYNC -->
+  <div id="ical-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-white rounded-3xl max-w-md w-full mx-4 p-6 shadow-2xl border-2 border-sky-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-sky-700 flex items-center gap-2">🔄 Sync iCal Calendar</h3>
+        <button onclick="closeIcalModal()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-circle-xmark"></i></button>
+      </div>
+
+      <div class="space-y-4">
+        <p class="text-xs text-gray-500">Paste a public iCal (.ics) link from Google, Microsoft, or Apple Calendar to import family events.</p>
+        
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">iCal URL Link:</label>
+          <input type="url" id="ical-url-input" placeholder="https://calendar.google.com/.../basic.ics" 
+                 class="w-full px-4 py-2.5 border border-sky-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+          <button type="button" onclick="loadIcalPreset()" class="mt-2 w-full text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-star text-amber-500"></i> Quick Import "Vietnam Holidays" (.ics)
+          </button>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100 text-[10px] text-gray-500 space-y-1">
+          <span class="font-bold block text-gray-600">How to get Google Calendar iCal link:</span>
+          <p>1. Open Google Calendar ➔ Settings and sharing.</p>
+          <p>2. Scroll down to "Integrate calendar".</p>
+          <p>3. Copy link from "Secret address in iCal format".</p>
+        </div>
+
+        <button onclick="saveIcalConfig()" class="w-full bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold py-3 rounded-2xl text-sm transition shadow-lg mt-2 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-down"></i> Import iCal Events
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD DAILY ROUTINE -->
+  <div id="routine-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-white rounded-3xl max-w-sm w-full mx-4 p-6 shadow-2xl border-2 border-sky-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-sky-700 flex items-center gap-2">⏰ Add Daily Routine</h3>
+        <button onclick="closeRoutineModal()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-circle-xmark"></i></button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Time:</label>
+          <input type="time" id="routine-time" value="06:30" 
+                 class="w-full px-4 py-2.5 border border-sky-200 rounded-2xl text-sm font-bold text-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-300 cursor-pointer">
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <span class="text-[10px] text-gray-400 font-semibold w-full">Routine Time Presets:</span>
+            <button type="button" onclick="document.getElementById('routine-time').value='06:30'" class="text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-1 rounded-lg font-bold transition">06:30 🌅</button>
+            <button type="button" onclick="document.getElementById('routine-time').value='07:15'" class="text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-1 rounded-lg font-bold transition">07:15 🎒</button>
+            <button type="button" onclick="document.getElementById('routine-time').value='11:30'" class="text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-1 rounded-lg font-bold transition">11:30 🍱</button>
+            <button type="button" onclick="document.getElementById('routine-time').value='12:00'" class="text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-1 rounded-lg font-bold transition">12:00 😴</button>
+            <button type="button" onclick="document.getElementById('routine-time').value='17:30'" class="text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-1 rounded-lg font-bold transition">17:30 🛁</button>
+            <button type="button" onclick="document.getElementById('routine-time').value='19:00'" class="text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-1 rounded-lg font-bold transition">19:00 🍽️</button>
+            <button type="button" onclick="document.getElementById('routine-time').value='21:30'" class="text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-1 rounded-lg font-bold transition">21:30 🌙</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Activity Name:</label>
+          <input type="text" id="routine-activity" placeholder="e.g., Wake up, Lunch time, Sleep..." 
+                 class="w-full px-4 py-2.5 border border-sky-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-300">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Choose Icon:</label>
+          <div class="grid grid-cols-6 gap-2 text-center text-xl" id="routine-icon-container">
+            <button onclick="selectRoutineIcon('🌅')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🌅">🌅</button>
+            <button onclick="selectRoutineIcon('😴')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="😴">😴</button>
+            <button onclick="selectRoutineIcon('🍳')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🍳">🍳</button>
+            <button onclick="selectRoutineIcon('🍱')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🍱">🍱</button>
+            <button onclick="selectRoutineIcon('🎒')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🎒">🎒</button>
+            <button onclick="selectRoutineIcon('📚')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="📚">📚</button>
+            <button onclick="selectRoutineIcon('🛁')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🛁">🛁</button>
+            <button onclick="selectRoutineIcon('🍽️')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🍽️">🍽️</button>
+            <button onclick="selectRoutineIcon('🧸')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🧸">🧸</button>
+            <button onclick="selectRoutineIcon('✨')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="✨">✨</button>
+            <button onclick="selectRoutineIcon('🏃')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🏃">🏃</button>
+            <button onclick="selectRoutineIcon('🌙')" class="p-1 hover:bg-sky-50 rounded-lg border-2 border-transparent transition" data-icon="🌙">🌙</button>
+          </div>
+        </div>
+
+        <button onclick="saveRoutine()" class="w-full bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold py-3 rounded-2xl text-sm transition shadow-lg mt-2">
+          Save Daily Routine
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD COMPETITION -->
+  <div id="competition-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-white rounded-3xl max-w-md w-full mx-4 p-6 shadow-2xl border-2 border-rose-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-rose-700 flex items-center gap-2">🏆 Add New Competition</h3>
+        <button onclick="closeCompetitionModal()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-circle-xmark"></i></button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Competition Name:</label>
+          <input type="text" id="comp-name" placeholder="e.g., Math Olympiad, Quiz Bee, etc." 
+                 class="w-full px-4 py-2.5 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-300">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1">Date:</label>
+            <input type="date" id="comp-date" class="w-full px-3 py-2 border border-rose-200 rounded-2xl text-sm font-bold text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-300 cursor-pointer">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1">Time (Optional):</label>
+            <input type="time" id="comp-time" class="w-full px-3 py-2 border border-rose-200 rounded-2xl text-sm font-bold text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-300 cursor-pointer">
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="text-[10px] text-gray-400 font-semibold w-full">Quick Time Presets:</span>
+          <button type="button" onclick="document.getElementById('comp-time').value='08:00'" class="text-[10px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-lg font-bold transition">08:00</button>
+          <button type="button" onclick="document.getElementById('comp-time').value='09:30'" class="text-[10px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-lg font-bold transition">09:30</button>
+          <button type="button" onclick="document.getElementById('comp-time').value='14:00'" class="text-[10px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-lg font-bold transition">14:00</button>
+          <button type="button" onclick="document.getElementById('comp-time').value='15:30'" class="text-[10px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-lg font-bold transition">15:30</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">My Personal Goal:</label>
+          <textarea id="comp-goal" placeholder="e.g., Win Gold Medal, get Top 10 rank..." 
+                    class="w-full px-4 py-2.5 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-300 h-20 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Lucky Icon:</label>
+          <div class="grid grid-cols-5 gap-2 text-center text-xl" id="comp-icon-container">
+            <button onclick="selectCompIcon('🏆')" class="p-1.5 hover:bg-rose-50 rounded-lg border-2 border-transparent transition" data-icon="🏆">🏆</button>
+            <button onclick="selectCompIcon('🔔')" class="p-1.5 hover:bg-rose-50 rounded-lg border-2 border-transparent transition" data-icon="🔔">🔔</button>
+            <button onclick="selectCompIcon('🦘')" class="p-1.5 hover:bg-rose-50 rounded-lg border-2 border-transparent transition" data-icon="🦘">🦘</button>
+            <button onclick="selectCompIcon('🏅')" class="p-1.5 hover:bg-rose-50 rounded-lg border-2 border-transparent transition" data-icon="🏅">🏅</button>
+            <button onclick="selectCompIcon('📐')" class="p-1.5 hover:bg-rose-50 rounded-lg border-2 border-transparent transition" data-icon="📐">📐</button>
+          </div>
+        </div>
+
+        <button onclick="saveCompetition()" class="w-full bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-700 hover:to-pink-600 text-white font-bold py-3 rounded-2xl text-sm transition shadow-lg mt-2">
+          Save Competition
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHOOSE AVATAR -->
+  <div id="avatar-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-white rounded-3xl max-w-sm w-full mx-4 p-6 shadow-2xl border-2 border-pink-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-pink-700">🦄 Choose Avatar</h3>
+        <button onclick="closeAvatarSelector()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-circle-xmark"></i></button>
+      </div>
+      <div class="grid grid-cols-4 gap-4 text-center">
+        <button onclick="selectAvatar('🦄')" class="text-4xl p-2 hover:bg-pink-100 rounded-2xl transition">🦄</button>
+        <button onclick="selectAvatar('🌸')" class="text-4xl p-2 hover:bg-pink-100 rounded-2xl transition">🌸</button>
+        <button onclick="selectAvatar('🐱')" class="text-4xl p-2 hover:bg-pink-100 rounded-2xl transition">🐱</button>
+        <button onclick="selectAvatar('🐰')" class="text-4xl p-2 hover:bg-pink-100 rounded-2xl transition">🐰</button>
+        <button onclick="selectAvatar('🍓')" class="text-4xl p-2 hover:bg-pink-100 rounded-2xl transition">🍓</button>
+        <button onclick="selectAvatar('🧸')" class="text-4xl p-2 hover:bg-pink-100 rounded-2xl transition">🧸</button>
+        <button onclick="selectAvatar('🎨')" class="text-4xl p-2 hover:bg-pink-100 rounded-2xl transition">🎨</button>
+        <button onclick="selectAvatar('🦊')" class="text-4xl p-2 hover:bg-pink-100 rounded-2xl transition">🦊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM ALERT DIALOG -->
+  <div id="custom-alert" class="fixed inset-0 bg-black/30 backdrop-blur-xs z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center shadow-2xl border-2 border-red-100 mx-4">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-500 flex items-center justify-center mx-auto mb-3 text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h4 class="font-bold text-gray-800 text-lg mb-1" id="alert-title">Notice</h4>
+      <p class="text-sm text-gray-500 mb-4" id="alert-message">Message content</p>
+      <div class="flex gap-2">
+        <button id="alert-cancel-btn" class="flex-1 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-600">Close</button>
+        <button id="alert-confirm-btn" class="flex-1 py-2 rounded-xl text-sm font-bold bg-red-500 text-white hidden">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    // --- WEB AUDIO API FOR WIN & FAIL SOUNDS ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playWinSound() {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.12); // E5
+        
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function playFailSound() {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(180, audioCtx.currentTime + 0.1);
+        
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function triggerConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 50,
+          spread: 60,
+          origin: { y: 0.7 }
+        });
+      }
+    }
+
+    // --- CUSTOM ALERT HELPER ---
+    function customShowAlert(title, message, isConfirm = false, onConfirm = null) {
+      document.getElementById('alert-title').innerText = title;
+      document.getElementById('alert-message').innerText = message;
+      
+      const alertModal = document.getElementById('custom-alert');
+      const confirmBtn = document.getElementById('alert-confirm-btn');
+      const cancelBtn = document.getElementById('alert-cancel-btn');
+
+      if (isConfirm) {
+        confirmBtn.classList.remove('hidden');
+        cancelBtn.innerText = "Cancel";
+      } else {
+        confirmBtn.classList.add('hidden');
+        cancelBtn.innerText = "Close";
+      }
+
+      alertModal.classList.remove('hidden');
+
+      cancelBtn.onclick = () => {
+        alertModal.classList.add('hidden');
+      };
+
+      confirmBtn.onclick = () => {
+        alertModal.classList.add('hidden');
+        if (onConfirm) onConfirm();
+      };
+    }
+
+    // Quick Date Preset helper
+    function setDatePreset(inputId, daysToAdd) {
+      const targetDate = new Date();
+      targetDate.setDate(targetDate.getDate() + daysToAdd);
+      const year = targetDate.getFullYear();
+      const month = String(targetDate.getMonth() + 1).padStart(2, '0');
+      const day = String(targetDate.getDate()).padStart(2, '0');
+      document.getElementById(inputId).value = `${year}-${month}-${day}`;
+    }
+
+    // Quick Time Preset helper
+    function setScheduleTimePreset(start, end) {
+      document.getElementById('modal-time-start').value = start;
+      document.getElementById('modal-time-end').value = end;
+    }
+
+    // --- APP STATE MANAGEMENT & API CONFIG ---
+    const API_BASE = '/api';
+
+    let appState = {
+      childName: "Hannah",
+      avatar: "🦄",
+      theme: "pink",
+      icalUrl: "",
+      schedule: [],
+      todos: [],
+      routine: [],
+      notes: [],
+      events: [],
+      competitions: []
+    };
+
+    let calendarCurrentDate = new Date();
+    let selectedCalendarDayStr = new Date().toISOString().split('T')[0];
+
+    // Default sample data in English
+    const defaultData9Years = {
+      childName: "Hannah",
+      avatar: "🦄",
+      theme: "pink",
+      icalUrl: "",
+      schedule: [
+        { id: 1, day_of_week: 2, subject_name: "Math & Reading", time_range: "08:00 - 11:30", type: "main", color: "pink" },
+        { id: 2, day_of_week: 2, subject_name: "Watercolor Painting", time_range: "14:30 - 16:00", type: "extra", color: "purple" },
+        { id: 3, day_of_week: 3, subject_name: "English & Life Skills", time_range: "08:00 - 11:30", type: "main", color: "blue" },
+        { id: 4, day_of_week: 4, subject_name: "Science & Social Studies", time_range: "08:00 - 11:30", type: "main", color: "green" },
+        { id: 5, day_of_week: 4, subject_name: "Piano Lessons", time_range: "17:30 - 19:00", type: "extra", color: "orange" },
+        { id: 6, day_of_week: 5, subject_name: "Writing & Literature", time_range: "08:00 - 11:30", type: "main", color: "pink" },
+        { id: 7, day_of_week: 6, subject_name: "Sports & Outdoor Activities", time_range: "16:00 - 17:30", type: "extra", color: "blue" }
+      ],
+      todos: [
+        { id: 1, task_name: "Complete homework carefully", repeat: "daily", completed_dates: [] },
+        { id: 2, task_name: "Read books or science for 30 mins", repeat: "daily", completed_dates: [] },
+        { id: 3, task_name: "Prepare schoolbag for tomorrow", repeat: "weekdays", completed_dates: [] },
+        { id: 4, task_name: "Help fold clean clothes", repeat: "weekends", completed_dates: [] }, 
+        { id: 5, task_name: "Organize & clean pencil case", repeat: "once", due_date: "2026-07-25", completed_dates: [] } 
+      ],
+      routine: [
+        { id: 1, time: "06:30", activity: "Wake up & Brush teeth", icon: "🌅" },
+        { id: 2, time: "07:15", activity: "Eat breakfast & Go to school", icon: "🎒" },
+        { id: 3, time: "11:30", activity: "Eat healthy lunch", icon: "🍱" },
+        { id: 4, time: "12:00", activity: "Afternoon power nap", icon: "😴" },
+        { id: 5, time: "17:30", activity: "Take a shower & Relax", icon: "🛁" },
+        { id: 6, time: "19:00", activity: "Family dinner time", icon: "🍽️" },
+        { id: 7, time: "21:30", activity: "Read bedtime story & Sleep", icon: "🌙" }
+      ],
+      notes: [
+        { id: 1, content: "Remember to drink water today! Love you! ❤️", color: "pink" },
+        { id: 2, content: "We will go shopping together this Sunday!", color: "yellow" }
+      ],
+      events: [
+        { id: 1, title: "English Term Exam", date: "2026-07-25", color: "red" },
+        { id: 2, title: "Science Museum Field Trip", date: "2026-07-28", color: "green" }
+      ],
+      competitions: [
+        { id: 1, name: "School Quiz Bee", date: "2026-10-15", time: "08:00", goal: "Reach question 15 and stay on stage!", status: "upcoming", icon: "🔔" },
+        { id: 2, name: "VioEdu Math Arena", date: "2026-12-05", time: "09:30", goal: "Win District Gold Award with 100% score", status: "upcoming", icon: "🏆" },
+        { id: 3, name: "Kangaroo Math Competition", date: "2027-03-20", time: "08:00", goal: "Achieve Distinction Top 10% Certificate", status: "upcoming", icon: "🦘" }
+      ]
+    };
+
+    // Hybrid state loading (Cloud first, fallback to LocalStorage)
+    async function loadState() {
+      let loadedFromCloud = false;
+      try {
+        const response = await fetch(`${API_BASE}/state`);
+        if (response.ok) {
+          const cloudState = await response.json();
+          if (cloudState && !cloudState.error) {
+            appState = cloudState;
+            saveStateLocal();
+            loadedFromCloud = true;
+          }
+        }
+      } catch (e) {}
+
+      if (!loadedFromCloud) {
+        const saved = localStorage.getItem('be_hannah_schedule_state_v5') || localStorage.getItem('be_vy_schedule_state_v5');
+        if (saved) {
+          try {
+            appState = JSON.parse(saved);
+          } catch (e) {}
+        } else {
+          appState = JSON.parse(JSON.stringify(defaultData9Years));
+          saveStateLocal();
+        }
+      }
+
+      // Auto-sync iCal URL if exists
+      if (appState.icalUrl) {
+        try {
+          const res = await fetch(appState.icalUrl);
+          if (res.ok) {
+            const text = await res.text();
+            const parsed = parseICS(text);
+            if (!appState.events) appState.events = [];
+            let newEventsToSave = [];
+            const colors = ['red', 'purple', 'blue', 'green'];
+
+            for (const pe of parsed) {
+              const exists = appState.events.some(e => e.date === pe.date && e.title === pe.title);
+              if (!exists) {
+                let newId = appState.events.length > 0 ? Math.max(...appState.events.map(e => e.id)) + 1 : 1;
+                const newEvt = {
+                  id: newId,
+                  title: pe.title,
+                  date: pe.date,
+                  color: colors[Math.floor(Math.random() * colors.length)]
+                };
+                appState.events.push(newEvt);
+                newEventsToSave.push(newEvt);
+              }
+            }
+            if (newEventsToSave.length > 0) {
+              saveStateLocal();
+              try {
+                await fetch(`${API_BASE}/events/batch`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(newEventsToSave)
+                });
+              } catch(e){}
+            }
+          }
+        } catch(e){}
+      }
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const todoDueDateEl = document.getElementById('todo-due-date');
+      if (todoDueDateEl) {
+        todoDueDateEl.value = todayStr;
+      }
+      
+      syncUI();
+    }
+
+    function saveStateLocal() {
+      localStorage.setItem('be_hannah_schedule_state_v5', JSON.stringify(appState));
+    }
+
+    function syncUI() {
+      document.getElementById('child-name').innerText = appState.childName || "Hannah";
+      document.getElementById('current-avatar').innerText = appState.avatar || "🦄";
+
+      changeTheme(appState.theme || "pink", false);
+
+      const daysEN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const dateObj = new Date();
+      const currentDayText = daysEN[dateObj.getDay()];
+      const currentDateText = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('current-day-label').innerText = `Today is ${currentDayText}, ${currentDateText}`;
+
+      const activeTodos = getTodayTodos();
+      const totalTodos = activeTodos.length;
+      const todayStr = getTodayDateString();
+      const completedTodos = activeTodos.filter(t => t.completed_dates && t.completed_dates.includes(todayStr)).length;
+      document.getElementById('progress-text').innerText = `${completedTodos}/${totalTodos} Done`;
+
+      renderTimetable();
+      renderTodos();
+      renderRoutine();
+      renderNotes();
+      renderMonthlyCalendar();
+      renderCompetitions();
+    }
+
+    // --- COLOR THEME MANAGEMENT ---
+    async function changeTheme(themeName, save = true) {
+      appState.theme = themeName;
+      if (save) {
+        saveStateLocal();
+        try {
+          await fetch(`${API_BASE}/settings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ theme: themeName })
+          });
+        } catch(e){}
+      }
+
+      const body = document.getElementById('app-body');
+      body.className = "min-h-screen pb-12 transition-all duration-500 ";
+
+      if (themeName === 'pink') {
+        body.classList.add("bg-gradient-to-b", "from-pink-100", "via-purple-100", "to-indigo-50");
+      } else if (themeName === 'purple') {
+        body.classList.add("bg-gradient-to-b", "from-purple-100", "via-indigo-100", "to-fuchsia-50");
+      } else if (themeName === 'blue') {
+        body.classList.add("bg-gradient-to-b", "from-sky-100", "via-teal-50", "to-purple-50");
+      }
+    }
+
+    // --- NAME & AVATAR EDITING ---
+    function enableNameEdit() {
+      document.getElementById('name-display-container').classList.add('hidden');
+      const editContainer = document.getElementById('name-edit-container');
+      editContainer.classList.remove('hidden');
+      const nameInput = document.getElementById('name-input');
+      nameInput.value = appState.childName || "Hannah";
+      nameInput.focus();
+      nameInput.select();
+
+      nameInput.onkeyup = function(event) {
+        if (event.key === "Enter") {
+          saveNameEdit();
+        } else if (event.key === "Escape") {
+          cancelNameEdit();
+        }
+      };
+    }
+
+    async function saveNameEdit() {
+      const nameInput = document.getElementById('name-input');
+      const newName = nameInput.value.trim();
+      if (newName !== "") {
+        appState.childName = newName;
+        saveStateLocal();
+        try {
+          await fetch(`${API_BASE}/settings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ childName: newName })
+          });
+        } catch(e){}
+        syncUI();
+        triggerConfetti();
+        playWinSound();
+      }
+      cancelNameEdit();
+    }
+
+    function cancelNameEdit() {
+      document.getElementById('name-display-container').classList.remove('hidden');
+      document.getElementById('name-edit-container').classList.add('hidden');
+    }
+
+    function openAvatarSelector() {
+      document.getElementById('avatar-modal').classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('avatar-modal').classList.add('opacity-100');
+      }, 50);
+    }
+
+    function closeAvatarSelector() {
+      document.getElementById('avatar-modal').classList.remove('opacity-100');
+      setTimeout(() => {
+        document.getElementById('avatar-modal').classList.add('hidden');
+      }, 300);
+    }
+
+    async function selectAvatar(emoji) {
+      appState.avatar = emoji;
+      saveStateLocal();
+      try {
+        await fetch(`${API_BASE}/settings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ avatar: emoji })
+        });
+      } catch(e){}
+      syncUI();
+      closeAvatarSelector();
+      triggerConfetti();
+      playWinSound();
+    }
+
+    // Render Weekly Timetables
+    function renderTimetable() {
+      const mainContainer = document.getElementById('timetable-main-grid');
+      const extraContainer = document.getElementById('timetable-extra-grid');
+      
+      if(!mainContainer || !extraContainer) return;
+      
+      mainContainer.innerHTML = '';
+      extraContainer.innerHTML = '';
+
+      const weekdays = {
+        2: "Monday", 3: "Tuesday", 4: "Wednesday", 
+        5: "Thursday", 6: "Friday", 7: "Saturday", 8: "Sunday"
+      };
+
+      const jsDay = new Date().getDay();
+      const currentDay = jsDay === 0 ? 8 : jsDay + 1;
+
+      const buildItemsHTML = (classList) => {
+        return classList.map(item => {
+          return `
+            <div class="flex justify-between items-center text-xs py-1.5 px-2.5 rounded-xl border border-dashed border-pink-200 hover:bg-white/90 transition duration-150">
+              <div class="flex flex-col flex-1 min-w-0 pr-2">
+                <span class="font-bold text-gray-800 truncate text-xs">${item.subject_name}</span>
+                <span class="text-[10px] text-gray-400 font-semibold flex items-center gap-1">
+                  <i class="fa-regular fa-clock"></i> ${item.time_range}
+                </span>
+              </div>
+              <button onclick="deleteSchedule(${item.id})" class="text-pink-300 hover:text-pink-600 transition px-1">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      };
+
+      Object.entries(weekdays).forEach(([dayNum, dayName]) => {
+        const isToday = currentDay == dayNum;
+        const daySchedule = (appState.schedule || []).filter(s => s.day_of_week == dayNum);
+        
+        const mainClasses = daySchedule.filter(s => s.type === 'main');
+        const extraClasses = daySchedule.filter(s => s.type === 'extra');
+
+        // Render School Schedule Block
+        let mainContent = buildItemsHTML(mainClasses);
+        if (mainClasses.length === 0) {
+          mainContent = `<div class="text-center py-3 text-gray-300 border border-dashed border-pink-100 rounded-xl"><p class="text-[10px] italic">Self-study & Rest</p></div>`;
+        }
+
+        mainContainer.innerHTML += `
+          <div class="p-4 rounded-3xl transition-all-300 ${isToday ? 'bg-gradient-to-br from-pink-100 to-purple-50 border-2 border-pink-500 shadow-md transform hover:scale-[1.01]' : 'bg-pink-50/40 border border-pink-200/50'}">
+            <h3 class="font-bold text-sm flex justify-between items-center ${isToday ? 'text-pink-700' : 'text-gray-800'}">
+              <span>${dayName}</span>
+              ${isToday ? '<span class="text-[9px] bg-pink-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">Today</span>' : ''}
+            </h3>
+            <div class="mt-2 space-y-2">${mainContent}</div>
+          </div>
+        `;
+
+        // Render Extra Classes Block
+        let extraContent = buildItemsHTML(extraClasses);
+        if (extraClasses.length === 0) {
+          extraContent = `<div class="text-center py-3 text-gray-300 border border-dashed border-indigo-100 rounded-xl"><p class="text-[10px] italic">No extra classes</p></div>`;
+        }
+
+        extraContainer.innerHTML += `
+          <div class="p-4 rounded-3xl transition-all-300 ${isToday ? 'bg-gradient-to-br from-indigo-100 to-purple-50 border-2 border-indigo-500 shadow-md transform hover:scale-[1.01]' : 'bg-indigo-50/40 border border-indigo-200/50'}">
+            <h3 class="font-bold text-sm flex justify-between items-center ${isToday ? 'text-indigo-700' : 'text-gray-800'}">
+              <span>${dayName}</span>
+              ${isToday ? '<span class="text-[9px] bg-indigo-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">Today</span>' : ''}
+            </h3>
+            <div class="mt-2 space-y-2">${extraContent}</div>
+          </div>
+        `;
+      });
+    }
+
+    let selectedColor = 'pink';
+    let selectedType = 'main';
+
+    function selectScheduleType(type) {
+      selectedType = type;
+      const mainBtn = document.getElementById('type-btn-main');
+      const extraBtn = document.getElementById('type-btn-extra');
+
+      if (type === 'main') {
+        mainBtn.className = "py-2 px-4 rounded-xl text-xs font-extrabold border-2 border-pink-600 bg-pink-100 text-pink-800 transition-all";
+        extraBtn.className = "py-2 px-4 rounded-xl text-xs font-extrabold border border-gray-200 hover:border-indigo-400 text-gray-600 transition-all";
+      } else {
+        mainBtn.className = "py-2 px-4 rounded-xl text-xs font-extrabold border border-gray-200 hover:border-pink-400 text-gray-600 transition-all";
+        extraBtn.className = "py-2 px-4 rounded-xl text-xs font-extrabold border-2 border-indigo-600 bg-indigo-100 text-indigo-700 transition-all";
+      }
+    }
+
+    function openScheduleModalWithType(type) {
+      selectScheduleType(type);
+      openScheduleModal();
+    }
+
+    function openScheduleModal() {
+      const modal = document.getElementById('schedule-modal');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.add('opacity-100');
+        document.getElementById('modal-content').classList.remove('scale-95');
+      }, 50);
+    }
+
+    function closeScheduleModal() {
+      const modal = document.getElementById('schedule-modal');
+      document.getElementById('modal-content').classList.add('scale-95');
+      modal.classList.remove('opacity-100');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    function selectModalColor(color) {
+      selectedColor = color;
+      const buttons = document.querySelectorAll('#modal-color-selectors button');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-color') === color) {
+          btn.classList.add('border-2', 'border-gray-800');
+        } else {
+          btn.classList.remove('border-2', 'border-gray-800');
+        }
+      });
+    }
+
+    async function saveSchedule() {
+      const day = parseInt(document.getElementById('modal-day').value);
+      const subject = document.getElementById('modal-subject').value.trim();
+      const startTime = document.getElementById('modal-time-start').value;
+      const endTime = document.getElementById('modal-time-end').value;
+      const time = `${startTime} - ${endTime}`;
+
+      if (!subject) {
+        customShowAlert("Notice", "Please enter the subject or activity name!");
+        return;
+      }
+
+      let newId = (appState.schedule && appState.schedule.length > 0) ? Math.max(...appState.schedule.map(s => s.id)) + 1 : 1;
+      const newItem = {
+        id: newId,
+        day_of_week: day,
+        subject_name: subject,
+        time_range: time,
+        type: selectedType,
+        color: selectedColor
+      };
+
+      if (!appState.schedule) appState.schedule = [];
+      appState.schedule.push(newItem);
+      saveStateLocal();
+
+      try {
+        const response = await fetch(`${API_BASE}/schedule`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newItem)
+        });
+        if (response.ok) {
+          const res = await response.json();
+          if (res.id) {
+            const idx = appState.schedule.findIndex(s => s.id === newId);
+            if (idx !== -1) appState.schedule[idx].id = res.id;
+            saveStateLocal();
+          }
+        }
+      } catch(e){}
+
+      document.getElementById('modal-subject').value = '';
+      
+      syncUI();
+      closeScheduleModal();
+      triggerConfetti();
+      playWinSound();
+    }
+
+    async function deleteSchedule(id) {
+      customShowAlert("Confirm Delete", "Do you want to delete this class schedule?", true, async () => {
+        appState.schedule = appState.schedule.filter(s => s.id !== id);
+        saveStateLocal();
+        try {
+          await fetch(`${API_BASE}/schedule/${id}`, { method: 'DELETE' });
+        } catch(e){}
+        syncUI();
+        playFailSound();
+      });
+    }
+
+    // --- TODO LIST LOGIC ---
+    function getTodayDateString() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function handleTodoTypeChange() {
+      const type = document.getElementById('todo-repeat-type').value;
+      const container = document.getElementById('todo-type-extra-container');
+      if(!container) return;
+      
+      if (type === 'once') {
+        const todayStr = getTodayDateString();
+        container.innerHTML = `<input type="date" id="todo-due-date" value="${todayStr}" class="border border-purple-300 rounded-lg px-2 py-1 text-gray-600 font-medium">`;
+      } else if (type === 'weekly') {
+        container.innerHTML = `
+          <select id="todo-weekly-day" class="border border-purple-300 rounded-lg px-2 py-1 text-purple-700 font-bold bg-white">
+            <option value="2">Monday</option>
+            <option value="3">Tuesday</option>
+            <option value="4">Wednesday</option>
+            <option value="5">Thursday</option>
+            <option value="6">Friday</option>
+            <option value="7">Saturday</option>
+            <option value="8">Sunday</option>
+          </select>
+        `;
+      } else if (type === 'weekdays') {
+        container.innerHTML = `<span class="text-xs text-purple-600 font-bold">Mon ➔ Fri 🏫</span>`;
+      } else if (type === 'weekends') {
+        container.innerHTML = `<span class="text-xs text-purple-600 font-bold">Sat & Sun 🎈</span>`;
+      } else {
+        container.innerHTML = `<span class="text-xs text-purple-600 font-bold">Repeat every day 🔄</span>`;
+      }
+    }
+
+    function getTodayTodos() {
+      const today = new Date();
+      const todayStr = getTodayDateString();
+      const jsDay = today.getDay();
+      const currentDayNum = jsDay === 0 ? 8 : jsDay + 1;
+
+      return (appState.todos || []).filter(todo => {
+        if (todo.repeat === 'daily') {
+          return true;
+        } else if (todo.repeat === 'weekdays') {
+          return currentDayNum >= 2 && currentDayNum <= 6;
+        } else if (todo.repeat === 'weekends') {
+          return currentDayNum === 7 || currentDayNum === 8;
+        } else if (todo.repeat === 'weekly') {
+          return todo.day_of_week === currentDayNum;
+        } else if (todo.repeat === 'once') {
+          const isCompletedAtAnyTime = todo.completed_dates && todo.completed_dates.length > 0;
+          return todo.due_date === todayStr || (!isCompletedAtAnyTime && todo.due_date < todayStr) || (todo.due_date > todayStr && !isCompletedAtAnyTime);
+        }
+        return false;
+      });
+    }
+
+    function renderTodos() {
+      const container = document.getElementById('todo-container');
+      if(!container) return;
+      container.innerHTML = '';
+
+      const activeTodos = getTodayTodos();
+      const todayStr = getTodayDateString();
+
+      if (activeTodos.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-gray-300">
+            <div class="text-4xl mb-2 floating-delayed">⭐</div>
+            <p class="text-sm font-semibold">No tasks for today!</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Add tasks for today above!</p>
+          </div>
+        `;
+        return;
+      }
+
+      activeTodos.forEach(todo => {
+        const isCompletedToday = todo.completed_dates && todo.completed_dates.includes(todayStr);
+        let repeatLabel = "Daily";
+        if (todo.repeat === 'weekdays') {
+          repeatLabel = "Weekdays (Mon-Fri)";
+        } else if (todo.repeat === 'weekends') {
+          repeatLabel = "Weekends (Sat-Sun)";
+        } else if (todo.repeat === 'weekly') {
+          const days = {2:"Mon",3:"Tue",4:"Wed",5:"Thu",6:"Fri",7:"Sat",8:"Sun"};
+          repeatLabel = `Weekly (${days[todo.day_of_week]})`;
+        } else if (todo.repeat === 'once') {
+          repeatLabel = `One-time (Due: ${todo.due_date})`;
+        }
+
+        container.innerHTML += `
+          <div class="flex items-center justify-between p-3.5 rounded-2xl border transition-all duration-300 ${isCompletedToday ? 'bg-emerald-50/50 border-emerald-300 opacity-70' : 'bg-white border-purple-200 hover:border-purple-400'}">
+            <div class="flex items-center gap-3.5 flex-1 min-w-0">
+              <label class="relative flex items-center cursor-pointer">
+                <input type="checkbox" ${isCompletedToday ? 'checked' : ''} 
+                       onclick="toggleTodo(${todo.id})"
+                       class="peer sr-only">
+                <div class="w-6 h-6 rounded-full border-2 border-purple-400 peer-checked:border-emerald-500 peer-checked:bg-emerald-500 flex items-center justify-center transition-all">
+                  <i class="fa-solid fa-check text-xs text-white opacity-0 peer-checked:opacity-100 transition-opacity"></i>
+                </div>
+              </label>
+              <div class="flex flex-col flex-1 min-w-0">
+                <span class="text-sm font-bold text-gray-700 truncate ${isCompletedToday ? 'line-through text-gray-400' : ''}">${todo.task_name}</span>
+                <span class="text-[9px] text-purple-500 font-extrabold uppercase tracking-wide mt-0.5">${repeatLabel}</span>
+              </div>
+            </div>
+            
+            <button onclick="deleteTodo(${todo.id})" class="text-gray-300 hover:text-red-500 transition px-2.5 py-1">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    async function addNewTodo() {
+      const input = document.getElementById('todo-input');
+      const text = input.value.trim();
+      const repeatType = document.getElementById('todo-repeat-type').value;
+
+      if (!text) return;
+
+      let newId = (appState.todos && appState.todos.length > 0) ? Math.max(...appState.todos.map(t => t.id)) + 1 : 1;
+      const newTodo = {
+        id: newId,
+        task_name: text,
+        repeat: repeatType,
+        completed_dates: []
+      };
+
+      if (repeatType === 'once') {
+        const dueDate = document.getElementById('todo-due-date').value;
+        newTodo.due_date = dueDate || getTodayDateString();
+      } else if (repeatType === 'weekly') {
+        newTodo.day_of_week = parseInt(document.getElementById('todo-weekly-day').value);
+      }
+
+      if (!appState.todos) appState.todos = [];
+      appState.todos.unshift(newTodo);
+      saveStateLocal();
+
+      try {
+        const response = await fetch(`${API_BASE}/todos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newTodo)
+        });
+        if (response.ok) {
+          const res = await response.json();
+          if (res.id) {
+            const idx = appState.todos.findIndex(t => t.id === newId);
+            if (idx !== -1) appState.todos[idx].id = res.id;
+            saveStateLocal();
+          }
+        }
+      } catch(e){}
+
+      input.value = '';
+      
+      syncUI();
+      playWinSound();
+    }
+
+    async function toggleTodo(id) {
+      const index = appState.todos.findIndex(t => t.id === id);
+      if (index !== -1) {
+        const todayStr = getTodayDateString();
+        if (!appState.todos[index].completed_dates) {
+          appState.todos[index].completed_dates = [];
+        }
+
+        const dateIndex = appState.todos[index].completed_dates.indexOf(todayStr);
+        if (dateIndex === -1) {
+          appState.todos[index].completed_dates.push(todayStr);
+          triggerConfetti();
+          playWinSound();
+        } else {
+          appState.todos[index].completed_dates.splice(dateIndex, 1);
+          playFailSound();
+        }
+
+        saveStateLocal();
+
+        try {
+          await fetch(`${API_BASE}/todos/${id}/toggle`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ completed_dates: appState.todos[index].completed_dates })
+          });
+        } catch(e){}
+
+        syncUI();
+      }
+    }
+
+    async function deleteTodo(id) {
+      customShowAlert("Confirm Delete", "Do you want to delete this task?", true, async () => {
+        appState.todos = appState.todos.filter(t => t.id !== id);
+        saveStateLocal();
+        try {
+          await fetch(`${API_BASE}/todos/${id}`, { method: 'DELETE' });
+        } catch(e){}
+        syncUI();
+        playFailSound();
+      });
+    }
+
+    // --- DAILY ROUTINE MANAGEMENT ---
+    function renderRoutine() {
+      const container = document.getElementById('routine-timeline');
+      if(!container) return;
+      container.innerHTML = '';
+
+      if (!appState.routine || appState.routine.length === 0) {
+        container.innerHTML = `<p class="text-xs italic text-gray-300">No daily routine items added.</p>`;
+        return;
+      }
+
+      const sortedRoutine = [...appState.routine].sort((a, b) => a.time.localeCompare(b.time));
+
+      sortedRoutine.forEach(item => {
+        container.innerHTML += `
+          <div class="relative group">
+            <div class="absolute -left-[37px] top-0 w-8 h-8 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center border-2 border-white shadow-sm font-semibold text-sm transition-all group-hover:scale-110">
+              ${item.icon || '⏰'}
+            </div>
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-xs font-extrabold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">${item.time}</span>
+                <p class="text-xs font-bold text-gray-700 mt-1">${item.activity}</p>
+              </div>
+              <button onclick="deleteRoutine(${item.id})" class="text-gray-300 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition duration-150 p-1">
+                <i class="fa-solid fa-trash-can text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    let selectedRoutineIcon = '🌅';
+    function selectRoutineIcon(emoji) {
+      selectedRoutineIcon = emoji;
+      const buttons = document.querySelectorAll('#routine-icon-container button');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-icon') === emoji) {
+          btn.classList.add('border-sky-400', 'bg-sky-50');
+        } else {
+          btn.classList.remove('border-sky-400', 'bg-sky-50');
+        }
+      });
+    }
+
+    function openRoutineModal() {
+      const modal = document.getElementById('routine-modal');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.add('opacity-100');
+      }, 50);
+      selectRoutineIcon('🌅');
+    }
+
+    function closeRoutineModal() {
+      const modal = document.getElementById('routine-modal');
+      modal.classList.remove('opacity-100');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    async function saveRoutine() {
+      const timeVal = document.getElementById('routine-time').value.trim();
+      const activityVal = document.getElementById('routine-activity').value.trim();
+
+      if (!timeVal || !activityVal) {
+        customShowAlert("Notice", "Please enter time and activity name!");
+        return;
+      }
+
+      if (!appState.routine) appState.routine = [];
+      let newId = appState.routine.length > 0 ? Math.max(...appState.routine.map(r => r.id)) + 1 : 1;
+      const newObj = {
+        id: newId,
+        time: timeVal,
+        activity: activityVal,
+        icon: selectedRoutineIcon
+      };
+      
+      appState.routine.push(newObj);
+      saveStateLocal();
+
+      try {
+        const response = await fetch(`${API_BASE}/routine`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newObj)
+        });
+        if (response.ok) {
+          const res = await response.json();
+          if (res.id) {
+            const idx = appState.routine.findIndex(r => r.id === newId);
+            if (idx !== -1) appState.routine[idx].id = res.id;
+            saveStateLocal();
+          }
+        }
+      } catch(e){}
+
+      document.getElementById('routine-time').value = '';
+      document.getElementById('routine-activity').value = '';
+
+      syncUI();
+      closeRoutineModal();
+      triggerConfetti();
+      playWinSound();
+    }
+
+    async function deleteRoutine(id) {
+      customShowAlert("Delete Activity", "Do you want to delete this routine item?", true, async () => {
+        appState.routine = appState.routine.filter(r => r.id !== id);
+        saveStateLocal();
+        try {
+          await fetch(`${API_BASE}/routine/${id}`, { method: 'DELETE' });
+        } catch(e){}
+        syncUI();
+        playFailSound();
+      });
+    }
+
+    // --- MONTHLY CALENDAR MANAGEMENT ---
+    function renderMonthlyCalendar() {
+      const daysContainer = document.getElementById('calendar-days');
+      const monthYearLabel = document.getElementById('calendar-month-year');
+      if(!daysContainer || !monthYearLabel) return;
+      
+      daysContainer.innerHTML = '';
+
+      const currentYear = calendarCurrentDate.getFullYear();
+      const currentMonth = calendarCurrentDate.getMonth();
+
+      const monthNames = [
+        "January", "February", "March", "April", 
+        "May", "June", "July", "August", 
+        "September", "October", "November", "December"
+      ];
+      monthYearLabel.innerText = `${monthNames[currentMonth]} ${currentYear}`;
+
+      const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
+      let startDayOfWeek = firstDayOfMonth.getDay();
+      startDayOfWeek = startDayOfWeek === 0 ? 7 : startDayOfWeek;
+
+      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      for (let i = 1; i < startDayOfWeek; i++) {
+        daysContainer.innerHTML += `<div></div>`;
+      }
+
+      const todayStr = getTodayDateString();
+
+      for (let day = 1; day <= totalDays; day++) {
+        const currentDate = new Date(currentYear, currentMonth, day);
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isToday = todayStr === dateStr;
+        const isSelected = selectedCalendarDayStr === dateStr;
+
+        const dayEvents = (appState.events || []).filter(e => e.date === dateStr);
+        let dotsHTML = '';
+        if (dayEvents.length > 0) {
+          dotsHTML = `<div class="flex justify-center gap-0.5 mt-0.5">`;
+          dayEvents.slice(0, 3).forEach(ev => {
+            const dotColor = ev.color === 'red' ? 'bg-rose-400' : ev.color === 'purple' ? 'bg-purple-400' : ev.color === 'green' ? 'bg-emerald-400' : 'bg-sky-400';
+            dotsHTML += `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>`;
+          });
+          dotsHTML += `</div>`;
+        }
+
+        let bgClass = "bg-white border border-gray-100 hover:bg-blue-50/50";
+        let textClass = "text-gray-700";
+
+        if (isToday) {
+          bgClass = "bg-pink-600 hover:bg-pink-700";
+          textClass = "text-white font-bold";
+        } else if (isSelected) {
+          bgClass = "bg-blue-100 border border-blue-300";
+          textClass = "text-blue-700 font-bold";
+        }
+
+        daysContainer.innerHTML += `
+          <button onclick="selectCalendarDay('${dateStr}')" class="p-1 rounded-xl ${bgClass} ${textClass} text-center flex flex-col justify-between items-center min-h-[38px] transition">
+            <span class="text-[11px]">${day}</span>
+            ${dotsHTML}
+          </button>
+        `;
+      }
+
+      renderSelectedDayEvents();
+    }
+
+    function selectCalendarDay(dateStr) {
+      selectedCalendarDayStr = dateStr;
+      renderMonthlyCalendar();
+    }
+
+    function navigateMonth(direction) {
+      calendarCurrentDate.setMonth(calendarCurrentDate.getMonth() + direction);
+      renderMonthlyCalendar();
+    }
+
+    function renderSelectedDayEvents() {
+      const label = document.getElementById('selected-date-label');
+      const list = document.getElementById('selected-day-events');
+      if(!label || !list) return;
+      list.innerHTML = '';
+
+      const [year, month, day] = selectedCalendarDayStr.split('-');
+      label.innerHTML = `<i class="fa-regular fa-clock text-blue-600"></i> Events for ${day}/${month}/${year}`;
+
+      const dayEvents = (appState.events || []).filter(e => e.date === selectedCalendarDayStr);
+
+      if (dayEvents.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-4 text-gray-300">
+            <p class="text-xs italic">No events for this date.</p>
+          </div>
+        `;
+        return;
+      }
+
+      dayEvents.forEach(ev => {
+        let borderColor = 'border-sky-300 bg-sky-50 text-sky-700';
+        if (ev.color === 'red') borderColor = 'border-rose-300 bg-rose-50 text-rose-700';
+        if (ev.color === 'purple') borderColor = 'border-purple-300 bg-purple-50 text-purple-700';
+        if (ev.color === 'green') borderColor = 'border-emerald-300 bg-emerald-50 text-emerald-700';
+
+        list.innerHTML += `
+          <div class="flex items-center justify-between p-2.5 rounded-2xl border-2 ${borderColor}">
+            <span class="text-xs font-bold truncate pr-2">${ev.title}</span>
+            <button onclick="deleteEvent(${ev.id})" class="text-gray-400 hover:text-red-500 transition px-1">
+              <i class="fa-regular fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    let selectedEventColor = 'blue';
+
+    function openEventModal() {
+      document.getElementById('event-date').value = selectedCalendarDayStr;
+      document.getElementById('event-modal').classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('event-modal').classList.add('opacity-100');
+      }, 50);
+      selectEventColor('blue');
+    }
+
+    function closeEventModal() {
+      document.getElementById('event-modal').classList.remove('opacity-100');
+      setTimeout(() => {
+        document.getElementById('event-modal').classList.add('hidden');
+      }, 300);
+    }
+
+    function selectEventColor(color) {
+      selectedEventColor = color;
+      const buttons = document.querySelectorAll('#event-color-selectors button');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-color') === color) {
+          btn.classList.add('ring-2', 'ring-offset-1');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1');
+        }
+      });
+    }
+
+    async function saveEvent() {
+      const date = document.getElementById('event-date').value;
+      const title = document.getElementById('event-title').value.trim();
+
+      if (!title || !date) {
+        customShowAlert("Notice", "Please enter the event name and date!");
+        return;
+      }
+
+      if (!appState.events) appState.events = [];
+      let newId = appState.events.length > 0 ? Math.max(...appState.events.map(e => e.id)) + 1 : 1;
+      const newObj = {
+        id: newId,
+        title: title,
+        date: date,
+        color: selectedEventColor
+      };
+
+      appState.events.push(newObj);
+      saveStateLocal();
+
+      try {
+        const response = await fetch(`${API_BASE}/events`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newObj)
+        });
+        if (response.ok) {
+          const res = await response.json();
+          if (res.id) {
+            const idx = appState.events.findIndex(e => e.id === newId);
+            if (idx !== -1) appState.events[idx].id = res.id;
+            saveStateLocal();
+          }
+        }
+      } catch(e){}
+
+      document.getElementById('event-title').value = '';
+      selectedCalendarDayStr = date;
+
+      syncUI();
+      closeEventModal();
+      triggerConfetti();
+      playWinSound();
+    }
+
+    async function deleteEvent(id) {
+      customShowAlert("Confirm Delete", "Do you want to delete this event?", true, async () => {
+        appState.events = appState.events.filter(e => e.id !== id);
+        saveStateLocal();
+        try {
+          await fetch(`${API_BASE}/events/${id}`, { method: 'DELETE' });
+        } catch(e){}
+        syncUI();
+        playFailSound();
+      });
+    }
+
+    function openIcalModal() {
+      document.getElementById('ical-url-input').value = appState.icalUrl || "";
+      document.getElementById('ical-modal').classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('ical-modal').classList.add('opacity-100');
+      }, 50);
+    }
+
+    function closeIcalModal() {
+      document.getElementById('ical-modal').classList.remove('opacity-100');
+      setTimeout(() => {
+        document.getElementById('ical-modal').classList.add('hidden');
+      }, 300);
+    }
+
+    function parseICS(icsText) {
+      const events = [];
+      const lines = icsText.split(/\r?\n/);
+      let currentEvent = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        if (line === 'BEGIN:VEVENT') {
+          currentEvent = {};
+        } else if (line === 'END:VEVENT') {
+          if (currentEvent && currentEvent.title && currentEvent.date) {
+            events.push(currentEvent);
+          }
+          currentEvent = null;
+        } else if (currentEvent) {
+          if (line.startsWith('SUMMARY:')) {
+            currentEvent.title = line.substring(8).trim();
+          } else if (line.startsWith('SUMMARY;')) {
+            const colonIdx = line.indexOf(':');
+            if (colonIdx !== -1) currentEvent.title = line.substring(colonIdx + 1).trim();
+          } else if (line.startsWith('DTSTART')) {
+            const colonIdx = line.indexOf(':');
+            if (colonIdx !== -1) {
+              const val = line.substring(colonIdx + 1).trim();
+              if (val.length >= 8) {
+                const yyyy = val.substring(0, 4);
+                const mm = val.substring(4, 6);
+                const dd = val.substring(6, 8);
+                currentEvent.date = `${yyyy}-${mm}-${dd}`;
+              }
+            }
+          }
+        }
+      }
+      return events;
+    }
+
+    function loadIcalPreset() {
+      document.getElementById('ical-url-input').value = window.location.origin + '/vietnam-holidays.ics';
+      saveIcalConfig();
+    }
+
+    async function saveIcalConfig() {
+      const url = document.getElementById('ical-url-input').value.trim();
+      if (!url) {
+        customShowAlert("Notice", "Please enter or select an iCal (.ics) link!");
+        return;
+      }
+
+      appState.icalUrl = url;
+      saveStateLocal();
+
+      try {
+        await fetch(`${API_BASE}/settings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ icalUrl: url })
+        });
+      } catch(e){}
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP Status ${response.status}`);
+        const icsText = await response.text();
+        const parsedEvents = parseICS(icsText);
+
+        if (parsedEvents.length === 0) {
+          closeIcalModal();
+          customShowAlert("iCal Notice", "No events found in this iCal file.");
+          return;
+        }
+
+        if (!appState.events) appState.events = [];
+        let newEventsToSave = [];
+        const colors = ['red', 'purple', 'blue', 'green'];
+
+        for (const pe of parsedEvents) {
+          const exists = appState.events.some(e => e.date === pe.date && e.title === pe.title);
+          if (!exists) {
+            let newId = appState.events.length > 0 ? Math.max(...appState.events.map(e => e.id)) + 1 : 1;
+            const newEvt = {
+              id: newId,
+              title: pe.title,
+              date: pe.date,
+              color: colors[Math.floor(Math.random() * colors.length)]
+            };
+            appState.events.push(newEvt);
+            newEventsToSave.push(newEvt);
+          }
+        }
+
+        saveStateLocal();
+
+        if (newEventsToSave.length > 0) {
+          try {
+            await fetch(`${API_BASE}/events/batch`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(newEventsToSave)
+            });
+          } catch(e){}
+        }
+
+        syncUI();
+        closeIcalModal();
+        triggerConfetti();
+        playWinSound();
+
+        customShowAlert(
+          "iCal Imported! 🎉", 
+          `Successfully imported ${newEventsToSave.length} events from iCal to Hannah's calendar!`
+        );
+      } catch (err) {
+        console.error("Could not fetch iCal file directly:", err);
+        closeIcalModal();
+        customShowAlert(
+          "iCal Settings", 
+          "iCal URL link saved successfully."
+        );
+      }
+    }
+
+    // --- STICKY NOTES MANAGEMENT ---
+    function renderNotes() {
+      const container = document.getElementById('notes-container');
+      if(!container) return;
+      container.innerHTML = '';
+
+      if (!appState.notes || appState.notes.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-2 text-center py-6 text-gray-300">
+            <p class="text-xs italic">Notes board is empty.</p>
+          </div>
+        `;
+        return;
+      }
+
+      appState.notes.forEach(note => {
+        let noteColorClass = "bg-amber-100 border-amber-200 text-amber-800";
+        if (note.color === 'pink') noteColorClass = "bg-pink-100 border-pink-300 text-pink-800";
+        if (note.color === 'blue') noteColorClass = "bg-sky-100 border-sky-300 text-sky-800";
+        if (note.color === 'green') noteColorClass = "bg-emerald-100 border-emerald-300 text-emerald-800";
+
+        container.innerHTML += `
+          <div class="p-3 rounded-2xl border-2 ${noteColorClass} relative group shadow-sm flex flex-col justify-between min-h-[100px] transition-all hover:scale-105">
+            <textarea oninput="updateNoteText(${note.id}, this.value)" 
+                      class="bg-transparent border-0 w-full text-xs font-bold focus:outline-none resize-none h-16 cursor-text" 
+                      placeholder="Write a note...">${note.content}</textarea>
+            
+            <div class="flex justify-between items-center mt-2 pt-1 border-t border-black/5">
+              <div class="flex gap-1">
+                <button onclick="changeNoteColor(${note.id}, 'yellow')" class="w-3.5 h-3.5 rounded-full bg-amber-200 border border-black/10 hover:scale-110 transition"></button>
+                <button onclick="changeNoteColor(${note.id}, 'pink')" class="w-3.5 h-3.5 rounded-full bg-pink-200 border border-black/10 hover:scale-110 transition"></button>
+                <button onclick="changeNoteColor(${note.id}, 'blue')" class="w-3.5 h-3.5 rounded-full bg-sky-200 border border-black/10 hover:scale-110 transition"></button>
+                <button onclick="changeNoteColor(${note.id}, 'green')" class="w-3.5 h-3.5 rounded-full bg-emerald-200 border border-black/10 hover:scale-110 transition"></button>
+              </div>
+              
+              <button onclick="deleteNote(${note.id})" class="text-black/30 hover:text-red-500 transition opacity-0 group-hover:opacity-100 p-0.5">
+                <i class="fa-solid fa-circle-xmark text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function addNewNote() {
+      if (!appState.notes) appState.notes = [];
+      if (appState.notes.length >= 4) {
+        customShowAlert("Board Full", "You can add up to 4 sticky notes to keep the board neat!");
+        return;
+      }
+
+      let newId = appState.notes.length > 0 ? Math.max(...appState.notes.map(n => n.id)) + 1 : 1;
+      const colors = ["pink", "yellow", "blue", "green"];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      const newObj = {
+        id: newId,
+        content: "New sticky note...",
+        color: randomColor
+      };
+
+      appState.notes.push(newObj);
+      saveStateLocal();
+
+      try {
+        const response = await fetch(`${API_BASE}/notes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newObj)
+        });
+        if (response.ok) {
+          const res = await response.json();
+          if (res.id) {
+            const idx = appState.notes.findIndex(n => n.id === newId);
+            if (idx !== -1) appState.notes[idx].id = res.id;
+            saveStateLocal();
+          }
+        }
+      } catch(e){}
+
+      syncUI();
+      playWinSound();
+    }
+
+    let noteTimeout = null;
+    function updateNoteText(id, text) {
+      const index = appState.notes.findIndex(n => n.id === id);
+      if (index !== -1) {
+        appState.notes[index].content = text;
+        saveStateLocal();
+
+        if (noteTimeout) clearTimeout(noteTimeout);
+        noteTimeout = setTimeout(async () => {
+          try {
+            await fetch(`${API_BASE}/notes/${id}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ content: text })
+            });
+          } catch(e){}
+        }, 500);
+      }
+    }
+
+    async function changeNoteColor(id, color) {
+      const index = appState.notes.findIndex(n => n.id === id);
+      if (index !== -1) {
+        appState.notes[index].color = color;
+        saveStateLocal();
+        try {
+          await fetch(`${API_BASE}/notes/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ color: color })
+          });
+        } catch(e){}
+        syncUI();
+      }
+    }
+
+    async function deleteNote(id) {
+      appState.notes = appState.notes.filter(n => n.id !== id);
+      saveStateLocal();
+      try {
+        await fetch(`${API_BASE}/notes/${id}`, { method: 'DELETE' });
+      } catch(e){}
+      syncUI();
+      playFailSound();
+    }
+
+    // --- COMPETITION MANAGEMENT ---
+    function renderCompetitions() {
+      const container = document.getElementById('competitions-grid');
+      if(!container) return;
+      container.innerHTML = '';
+
+      if (!appState.competitions || appState.competitions.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-1 md:col-span-2 text-center py-8 text-gray-300">
+            <div class="text-4xl mb-2 floating-delayed">🎯</div>
+            <p class="text-sm font-semibold">No competitions added yet!</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Add exciting goals and competitions here!</p>
+          </div>
+        `;
+        return;
+      }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      appState.competitions.forEach(comp => {
+        const compDate = new Date(comp.date);
+        compDate.setHours(0, 0, 0, 0);
+        
+        const diffTime = compDate - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        let statusBadge = '';
+        let cardStyle = '';
+        
+        if (comp.status === 'completed') {
+          statusBadge = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-check-double"></i> Completed</span>`;
+          cardStyle = 'bg-emerald-50/40 border-emerald-200 opacity-80';
+        } else if (diffDays < 0) {
+          statusBadge = `<span class="bg-gray-100 text-gray-600 text-[10px] font-bold px-2 py-0.5 rounded-full"><i class="fa-regular fa-clock"></i> Passed</span>`;
+          cardStyle = 'bg-gray-50/40 border-gray-200 opacity-70';
+        } else if (diffDays === 0) {
+          statusBadge = `<span class="bg-rose-500 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full animate-pulse"><i class="fa-solid fa-fire"></i> Competition Today!</span>`;
+          cardStyle = 'bg-gradient-to-br from-rose-50 to-pink-50 border-rose-400 shadow-md';
+        } else {
+          statusBadge = `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-hourglass-half"></i> ${diffDays} days left</span>`;
+          cardStyle = 'bg-rose-50/20 border-rose-200 hover:border-rose-400';
+        }
+
+        const dateFormatted = new Date(comp.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+        container.innerHTML += `
+          <div class="p-4 rounded-3xl border-2 transition-all duration-300 flex flex-col justify-between gap-3 ${cardStyle}">
+            <div>
+              <div class="flex justify-between items-start gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">${comp.icon || '🏆'}</span>
+                  <h3 class="font-extrabold text-sm text-gray-800 leading-tight">${comp.name}</h3>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <div class="mt-2 text-xs text-gray-500 space-y-1">
+                <p class="font-semibold text-rose-600 flex items-center gap-1">
+                  <i class="fa-regular fa-calendar-days text-[11px]"></i> Date: ${dateFormatted} ${comp.time ? `(${comp.time})` : ''}
+                </p>
+                <div class="mt-2 bg-white/70 border border-rose-100 rounded-xl p-2.5 text-xs text-gray-700">
+                  <span class="font-black text-rose-700 text-[10px] uppercase tracking-wider block mb-0.5">🎯 Hannah's Goal:</span>
+                  <span class="italic font-bold">"${comp.goal}"</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t border-rose-100/50 pt-2">
+              <button onclick="toggleCompStatus(${comp.id})" class="text-[10px] font-bold py-1 px-3 rounded-full transition-all flex items-center gap-1 ${comp.status === 'completed' ? 'bg-emerald-600 text-white' : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'}">
+                <i class="fa-solid ${comp.status === 'completed' ? 'fa-square-check' : 'fa-square'}"></i> Done?
+              </button>
+              
+              <button onclick="deleteCompetition(${comp.id})" class="text-rose-300 hover:text-rose-600 transition px-2">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    let selectedCompIcon = '🏆';
+    function selectCompIcon(emoji) {
+      selectedCompIcon = emoji;
+      const buttons = document.querySelectorAll('#comp-icon-container button');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-icon') === emoji) {
+          btn.classList.add('border-rose-400', 'bg-rose-50');
+        } else {
+          btn.classList.remove('border-rose-400', 'bg-rose-50');
+        }
+      });
+    }
+
+    function openCompetitionModal() {
+      const todayStr = getTodayDateString();
+      document.getElementById('comp-date').value = todayStr;
+      
+      const modal = document.getElementById('competition-modal');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.add('opacity-100');
+      }, 50);
+      selectCompIcon('🏆');
+    }
+
+    function closeCompetitionModal() {
+      const modal = document.getElementById('competition-modal');
+      modal.classList.remove('opacity-100');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    async function saveCompetition() {
+      const name = document.getElementById('comp-name').value.trim();
+      const date = document.getElementById('comp-date').value;
+      const time = document.getElementById('comp-time').value.trim();
+      const goal = document.getElementById('comp-goal').value.trim();
+
+      if (!name || !date || !goal) {
+        customShowAlert("Notice", "Please fill in the competition name, date, and goal!");
+        return;
+      }
+
+      if (!appState.competitions) appState.competitions = [];
+      let newId = appState.competitions.length > 0 ? Math.max(...appState.competitions.map(c => c.id)) + 1 : 1;
+      const newObj = {
+        id: newId,
+        name: name,
+        date: date,
+        time: time,
+        goal: goal,
+        status: "upcoming",
+        icon: selectedCompIcon
+      };
+
+      appState.competitions.push(newObj);
+      saveStateLocal();
+
+      try {
+        const response = await fetch(`${API_BASE}/competitions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newObj)
+        });
+        if (response.ok) {
+          const res = await response.json();
+          if (res.id) {
+            const idx = appState.competitions.findIndex(c => c.id === newId);
+            if (idx !== -1) appState.competitions[idx].id = res.id;
+            saveStateLocal();
+          }
+        }
+      } catch(e){}
+
+      document.getElementById('comp-name').value = '';
+      document.getElementById('comp-time').value = '';
+      document.getElementById('comp-goal').value = '';
+
+      syncUI();
+      closeCompetitionModal();
+      triggerConfetti();
+      playWinSound();
+    }
+
+    async function toggleCompStatus(id) {
+      const index = appState.competitions.findIndex(c => c.id === id);
+      if (index !== -1) {
+        const current = appState.competitions[index].status;
+        const newStatus = current === 'completed' ? 'upcoming' : 'completed';
+        appState.competitions[index].status = newStatus;
+        saveStateLocal();
+        
+        if (newStatus === 'completed') {
+          triggerConfetti();
+          playWinSound();
+        } else {
+          playFailSound();
+        }
+
+        try {
+          await fetch(`${API_BASE}/competitions/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+          });
+        } catch(e){}
+
+        syncUI();
+      }
+    }
+
+    async function deleteCompetition(id) {
+      customShowAlert("Confirm Delete", "Do you want to delete this competition?", true, async () => {
+        appState.competitions = appState.competitions.filter(c => c.id !== id);
+        saveStateLocal();
+        try {
+          await fetch(`${API_BASE}/competitions/${id}`, { method: 'DELETE' });
+        } catch(e){}
+        syncUI();
+        playFailSound();
+      });
+    }
+
+    // --- BLOCK COLLAPSE / EXPAND TOGGLE ---
+    function toggleSection(sectionId) {
+      const content = document.getElementById(`${sectionId}-content`);
+      const icon = document.getElementById(`${sectionId}-icon`);
+      if (!content || !icon) return;
+
+      const isHidden = content.classList.contains('hidden');
+      if (isHidden) {
+        content.classList.remove('hidden');
+        icon.className = "fa-solid fa-chevron-up text-xs";
+        saveCollapseState(sectionId, false);
+      } else {
+        content.classList.add('hidden');
+        icon.className = "fa-solid fa-chevron-down text-xs";
+        saveCollapseState(sectionId, true);
+      }
+    }
+
+    function saveCollapseState(sectionId, isCollapsed) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('hannah_collapsed_sections') || '{}');
+        saved[sectionId] = isCollapsed;
+        localStorage.setItem('hannah_collapsed_sections', JSON.stringify(saved));
+      } catch(e){}
+    }
+
+    function initCollapseStates() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('hannah_collapsed_sections') || '{}');
+        Object.entries(saved).forEach(([sectionId, isCollapsed]) => {
+          if (isCollapsed) {
+            const content = document.getElementById(`${sectionId}-content`);
+            const icon = document.getElementById(`${sectionId}-icon`);
+            if (content) content.classList.add('hidden');
+            if (icon) icon.className = "fa-solid fa-chevron-down text-xs";
+          }
+        });
+      } catch(e){}
+    }
+
+    // --- SYSTEM INITIALIZATION ---
+    window.onload = () => {
+      loadState();
+      handleTodoTypeChange();
+      initCollapseStates();
+    };
+  </script>
+</body>
+</html>
