@@ -151,8 +151,8 @@
               <p class="text-xs text-gray-500 mt-1">Classes and subjects at school every day.</p>
             </div>
             <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-              <button onclick="openScheduleModalWithType('main')" class="bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-plus"></i> + Add Class
+              <button id="sec-main-add-btn" onclick="openScheduleModalWithType('main')" class="bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-plus"></i> Add Class
               </button>
               <button onclick="toggleSection('sec-main')" class="w-8 h-8 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
                 <i id="sec-main-icon" class="fa-solid fa-chevron-up text-xs"></i>
@@ -179,8 +179,8 @@
               <p class="text-xs text-gray-500 mt-1">Sports, arts, music, and after-school classes.</p>
             </div>
             <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-              <button onclick="openScheduleModalWithType('extra')" class="bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-plus"></i> + Add Class
+              <button id="sec-extra-add-btn" onclick="openScheduleModalWithType('extra')" class="bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-plus"></i> Add Class
               </button>
               <button onclick="toggleSection('sec-extra')" class="w-8 h-8 rounded-full bg-indigo-100 hover:bg-indigo-200 text-indigo-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
                 <i id="sec-extra-icon" class="fa-solid fa-chevron-up text-xs"></i>
@@ -207,8 +207,8 @@
               <p class="text-xs text-gray-500 mt-1">Set goals and join exciting competitions!</p>
             </div>
             <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-              <button onclick="openCompetitionModal()" class="bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-700 hover:to-pink-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
-                <i class="fa-solid fa-medal"></i> + Add Competition
+              <button id="sec-competitions-add-btn" onclick="openCompetitionModal()" class="bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-700 hover:to-pink-600 text-white font-bold px-4 py-2 rounded-full text-xs transition-all-300 shadow-md hover:shadow-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-medal"></i> Add Competition
               </button>
               <button onclick="toggleSection('sec-competitions')" class="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
                 <i id="sec-competitions-icon" class="fa-solid fa-chevron-up text-xs"></i>
@@ -267,7 +267,7 @@
               </div>
 
               <button onclick="addNewTodo()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-2 rounded-xl text-xs transition hover:scale-[1.01] shadow-md flex items-center justify-center gap-1">
-                <i class="fa-solid fa-plus-circle"></i> + Add Task
+                <i class="fa-solid fa-circle-plus"></i> Add Task
               </button>
             </div>
 
@@ -292,8 +292,8 @@
               <button onclick="openIcalModal()" class="bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold px-3 py-2 rounded-full text-[10px] transition flex items-center gap-1 border border-sky-300">
                 <i class="fa-solid fa-sync"></i> iCal
               </button>
-              <button onclick="openEventModal()" class="bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold px-3 py-2 rounded-full text-[10px] transition shadow-sm hover:shadow flex items-center gap-1">
-                <i class="fa-solid fa-plus-circle"></i> + Add Event
+              <button id="sec-events-add-btn" onclick="openEventModal()" class="bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold px-3 py-2 rounded-full text-[10px] transition shadow-sm hover:shadow flex items-center gap-1">
+                <i class="fa-solid fa-plus-circle"></i> Add Event
               </button>
               <button onclick="toggleSection('sec-events')" class="w-8 h-8 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
                 <i id="sec-events-icon" class="fa-solid fa-chevron-up text-xs"></i>
@@ -346,7 +346,7 @@
               <p class="text-xs text-gray-500 mt-0.5">Daily habits to keep a great routine!</p>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="openRoutineModal()" class="text-sky-600 hover:text-sky-700 bg-sky-50 w-8 h-8 rounded-full flex items-center justify-center transition" title="Add routine activity">
+              <button id="sec-routine-add-btn" onclick="openRoutineModal()" class="text-sky-600 hover:text-sky-700 bg-sky-50 w-8 h-8 rounded-full flex items-center justify-center transition" title="Add routine activity">
                 <i class="fa-solid fa-plus"></i>
               </button>
               <button onclick="toggleSection('sec-routine')" class="w-8 h-8 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
@@ -372,7 +372,7 @@
               <p class="text-xs text-gray-500 mt-0.5">Notes, reminders & sweet messages from parents</p>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="addNewNote()" class="text-amber-600 hover:text-amber-700 bg-amber-50 w-8 h-8 rounded-full flex items-center justify-center transition" title="Add new note">
+              <button id="sec-notes-add-btn" onclick="addNewNote()" class="text-amber-600 hover:text-amber-700 bg-amber-50 w-8 h-8 rounded-full flex items-center justify-center transition" title="Add new note">
                 <i class="fa-solid fa-plus"></i>
               </button>
               <button onclick="toggleSection('sec-notes')" class="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center transition shrink-0" title="Collapse / Expand block">
@@ -2264,15 +2264,18 @@
     function toggleSection(sectionId) {
       const content = document.getElementById(`${sectionId}-content`);
       const icon = document.getElementById(`${sectionId}-icon`);
+      const addBtn = document.getElementById(`${sectionId}-add-btn`);
       if (!content || !icon) return;
 
       const isHidden = content.classList.contains('hidden');
       if (isHidden) {
         content.classList.remove('hidden');
+        if (addBtn) addBtn.classList.remove('hidden');
         icon.className = "fa-solid fa-chevron-up text-xs";
         saveCollapseState(sectionId, false);
       } else {
         content.classList.add('hidden');
+        if (addBtn) addBtn.classList.add('hidden');
         icon.className = "fa-solid fa-chevron-down text-xs";
         saveCollapseState(sectionId, true);
       }
@@ -2293,7 +2296,9 @@
           if (isCollapsed) {
             const content = document.getElementById(`${sectionId}-content`);
             const icon = document.getElementById(`${sectionId}-icon`);
+            const addBtn = document.getElementById(`${sectionId}-add-btn`);
             if (content) content.classList.add('hidden');
+            if (addBtn) addBtn.classList.add('hidden');
             if (icon) icon.className = "fa-solid fa-chevron-down text-xs";
           }
         });
